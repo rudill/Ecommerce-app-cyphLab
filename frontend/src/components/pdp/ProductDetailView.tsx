@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Navbar from "@/components/Navbar";
 import NewsletterFooter from "@/components/NewsletterFooter";
@@ -7,6 +8,7 @@ import ProductInfoPanel from "@/components/pdp/ProductInfoPanel";
 import ProductTabs from "@/components/pdp/ProductTabs";
 import RelatedProductsSection from "@/components/pdp/RelatedProductsSection";
 import {
+  ApiError,
   getProductBySlug,
   getProductReviews,
   getRelatedProducts,
@@ -19,8 +21,17 @@ interface ProductDetailViewProps {
 export default async function ProductDetailView({
   slug,
 }: ProductDetailViewProps) {
-  const [product, reviews, relatedProducts] = await Promise.all([
-    getProductBySlug(slug),
+  let product;
+  try {
+    product = await getProductBySlug(slug);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      notFound();
+    }
+    throw err;
+  }
+
+  const [reviews, relatedProducts] = await Promise.all([
     getProductReviews(slug),
     getRelatedProducts(slug),
   ]);

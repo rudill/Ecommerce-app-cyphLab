@@ -62,7 +62,9 @@ export default function ProductTabs({
     if (sortBy === "oldest") {
       return filtered.sort((a, b) => a.isoDate.localeCompare(b.isoDate));
     }
-    return filtered;
+    return filtered.sort(
+      (a, b) => b.isoDate.localeCompare(a.isoDate) || b.id - a.id
+    );
   }, [reviews, minRating, sortBy]);
 
   const visibleReviews = filteredAndSorted.slice(0, displayCount);

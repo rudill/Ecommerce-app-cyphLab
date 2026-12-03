@@ -15,8 +15,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
+import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -93,7 +95,7 @@ class ShopCoApiIntegrationTests {
         mockMvc.perform(get("/api/v1/products/one-life-graphic-t-shirt/reviews"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(8)))
-                .andExpect(jsonPath("$[0].customerName", is("Samantha D.")));
+                .andExpect(jsonPath("$[0].customerName", is("Maya T.")));
 
         mockMvc.perform(post("/api/v1/products/one-life-graphic-t-shirt/reviews")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -107,6 +109,10 @@ class ShopCoApiIntegrationTests {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.customerName", is("Jordan P.")))
                 .andExpect(jsonPath("$.verified", is(true)));
+
+        mockMvc.perform(get("/api/v1/products/one-life-graphic-t-shirt/reviews"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].customerName", is("Jordan P.")));
     }
 
     @Test
@@ -224,5 +230,21 @@ class ShopCoApiIntegrationTests {
                                 }
                                 """))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void errorResponsesUseConsistentStructuredJson() throws Exception {
+        mockMvc.perform(get("/api/v1/products/does-not-exist-slug"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status", is(404)))
+                .andExpect(jsonPath("$.message", not(emptyOrNullString())))
+                .andExpect(jsonPath("$.error", not(emptyOrNullString())));
+
+        mockMvc.perform(post("/api/v1/orders/checkout")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{bad json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status", is(400)))
+                .andExpect(jsonPath("$.message", is("Malformed JSON request body")));
     }
 }

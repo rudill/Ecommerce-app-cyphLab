@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -106,7 +107,7 @@ public class CartCheckoutService {
         int deliveryFee = resolvedItems.isEmpty() ? 0 : STANDARD_DELIVERY_FEE;
         int total = Math.max(0, computedSubtotal - discountAmount + deliveryFee);
 
-        String orderNumber = "SHP-" + ThreadLocalRandom.current().nextInt(100000, 999999);
+        String orderNumber = generateUniqueOrderNumber();
 
         order.setOrderNumber(orderNumber);
         order.setPromoCode(appliedCode);
@@ -135,5 +136,15 @@ public class CartCheckoutService {
                         ? item.slug()
                         : item.productId())
         ));
+    }
+
+    private String generateUniqueOrderNumber() {
+        for (int attempt = 0; attempt < 10; attempt++) {
+            String candidate = "SHP-" + ThreadLocalRandom.current().nextInt(100000, 999999);
+            if (orderRepository.findByOrderNumber(candidate).isEmpty()) {
+                return candidate;
+            }
+        }
+        return "SHP-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }
 }

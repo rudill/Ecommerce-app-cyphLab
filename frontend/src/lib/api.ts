@@ -13,6 +13,16 @@ import type {
   ReviewDTO,
 } from "@/types/ecommerce";
 
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 function getApiBaseUrl(): string {
   if (typeof window === "undefined" && process.env.BACKEND_INTERNAL_URL) {
     return `${process.env.BACKEND_INTERNAL_URL.replace(/\/$/, "")}/api/v1`;
@@ -33,14 +43,18 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     let errorMessage = `API error ${response.status} for ${path}`;
     try {
-      const errorBody = (await response.json()) as { message?: string };
-      if (errorBody?.message) {
-        errorMessage = errorBody.message;
+      const errorBody = (await response.json()) as {
+        message?: string;
+        error?: string;
+      };
+      const detail = errorBody?.message || errorBody?.error;
+      if (detail) {
+        errorMessage = detail;
       }
     } catch {
       // Preserve HTTP status fallback message when body is not JSON
     }
-    throw new Error(errorMessage);
+    throw new ApiError(errorMessage, response.status);
   }
 
   return (await response.json()) as T;

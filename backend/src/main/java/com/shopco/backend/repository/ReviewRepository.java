@@ -9,5 +9,5 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     List<Review> findByFeaturedTrueOrderByIdAsc();
 
-    List<Review> findByProduct_SlugOrderByIsoDateAscIdAsc(String slug);
+    List<Review> findByProduct_SlugOrderByIsoDateDescIdDesc(String slug);
 }

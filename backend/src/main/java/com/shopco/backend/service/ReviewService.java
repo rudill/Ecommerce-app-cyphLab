@@ -46,9 +46,9 @@ public class ReviewService {
     }
 
     public List<ProductReviewDto> getReviewsForProduct(String slug) {
-        List<Review> productReviews = reviewRepository.findByProduct_SlugOrderByIsoDateAscIdAsc(slug);
+        List<Review> productReviews = reviewRepository.findByProduct_SlugOrderByIsoDateDescIdDesc(slug);
         if (productReviews.isEmpty()) {
-            productReviews = reviewRepository.findByProduct_SlugOrderByIsoDateAscIdAsc("one-life-graphic-t-shirt");
+            productReviews = reviewRepository.findByProduct_SlugOrderByIsoDateDescIdDesc("one-life-graphic-t-shirt");
         }
         return productReviews.stream().map(this::toProductReviewDto).toList();
     }
