@@ -4,6 +4,12 @@ A full-stack **Next.js 15 (App Router + TypeScript)** and **Spring Boot 4.2.0 (J
 
 ---
 
+## Storefront Preview
+
+![SHOP.CO Homepage](docs/screenshots/homepage.png)
+
+---
+
 ## Technologies Used
 
 | Layer | Technologies |
@@ -225,6 +231,9 @@ All endpoints are served under `/api/v1` (interactive docs at `http://localhost:
 ├── .gitignore                          # Node.js, Next.js, env, and Spring Boot ignores
 ├── .gitattributes                      # Normalized LF line endings and binary asset rules
 ├── docker-compose.yml                  # Full-stack Compose setup (PostgreSQL + Backend + Frontend)
+├── docs/
+│   └── screenshots/
+│       └── homepage.png                # Homepage UI screenshot
 ├── README.md
 ├── backend/                            # Spring Boot 4.2.0 + PostgreSQL REST API
 │   ├── .dockerignore
