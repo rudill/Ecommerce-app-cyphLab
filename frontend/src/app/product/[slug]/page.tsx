@@ -1,5 +1,7 @@
 import ProductDetailView from "@/components/pdp/ProductDetailView";
 
+export const dynamic = "force-dynamic";
+
 interface ProductSlugPageProps {
   params: Promise<{ slug: string }>;
 }

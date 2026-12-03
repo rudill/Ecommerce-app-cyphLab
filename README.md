@@ -244,8 +244,7 @@ All endpoints are served under `/api/v1` (interactive docs at `http://localhost:
         ├── app/                        # App Router pages & global light-theme CSS
         ├── components/                 # Homepage & Product Detail UI components
         ├── context/                    # Client CartContext provider
-        ├── data/                       # Typed seed/mock catalog & review data
-        ├── lib/                        # Spring Boot API client with graceful mock fallback
+        ├── lib/                        # Live Spring Boot API client & UI filter constants
         ├── styles/                     # Pure CSS modules (homepage.css, product-detail.css)
         └── types/                      # Shared TypeScript DTO interfaces
 ```
@@ -323,9 +322,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
-| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8081/api/v1` | Spring Boot API base URL |
-| `NEXT_PUBLIC_USE_MOCK_DATA` | `true` | Set to `false` to fetch live data from Spring Boot |
-| `BACKEND_INTERNAL_URL` | `http://localhost:8081` | Server-side target for Next.js `/api/v1/*` rewrites |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8081/api/v1` | Spring Boot API base URL (browser requests) |
+| `BACKEND_INTERNAL_URL` | `http://localhost:8081` | Server-side target for Next.js SSR & `/api/v1/*` rewrites |
 
 ---
 
@@ -349,7 +347,7 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=h2"
    cd backend
    $env:DB_HOST="localhost"; $env:DB_PORT="5432"; $env:DB_NAME="shopco"; $env:DB_USERNAME="postgres"; $env:DB_PASSWORD="postgres"; mvn spring-boot:run
    ```
-3. In `frontend/.env.local`, set `NEXT_PUBLIC_USE_MOCK_DATA=false` and restart the frontend.
+3. Start the frontend (`npm run dev` in `frontend/`) so all storefront pages load live data from PostgreSQL via Spring Boot.
 
 ### Run Backend Tests
 ```powershell
@@ -366,6 +364,6 @@ When the backend is running (default port `8081`, configurable via `SERVER_PORT`
 
 ## API Integration Contract Reference
 
-The frontend API service in [`frontend/src/lib/api.ts`](frontend/src/lib/api.ts) integrates directly with the Spring Boot REST endpoints when `NEXT_PUBLIC_USE_MOCK_DATA=false` (default in Docker Compose) and includes typed fallback data when running the frontend standalone without a backend (`NEXT_PUBLIC_USE_MOCK_DATA=true`).
+The frontend API service in [`frontend/src/lib/api.ts`](frontend/src/lib/api.ts) queries the live Spring Boot + PostgreSQL REST endpoints directly for all product listings, filters, search, reviews, promo validation, newsletter signups, and order checkout (with no mock data fallback).
 
 See [`frontend/BACKEND_INTEGRATION.md`](frontend/BACKEND_INTEGRATION.md) for JSON DTO payload examples and CORS configuration notes.

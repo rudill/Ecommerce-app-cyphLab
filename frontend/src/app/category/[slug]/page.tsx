@@ -1,5 +1,7 @@
 import CategoryPageView from "@/components/category/CategoryPageView";
 
+export const dynamic = "force-dynamic";
+
 interface CategorySlugPageProps {
   params: Promise<{ slug: string }>;
 }

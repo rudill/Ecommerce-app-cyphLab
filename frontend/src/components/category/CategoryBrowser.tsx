@@ -1,14 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import ProductCard from "@/components/ProductCard";
+import { getCategoryProducts } from "@/lib/api";
 import {
   CATEGORY_COLORS,
   CATEGORY_DRESS_STYLES,
   CATEGORY_SIZES,
   CATEGORY_SUBCATEGORIES,
-  getMockCategoryProducts,
-} from "@/data/mockCategoryData";
+} from "@/lib/catalogConstants";
 import type {
   CategorySortOption,
   ClothingSubCategory,
@@ -74,23 +74,57 @@ export default function CategoryBrowser({
   const [currentPage, setCurrentPage] = useState(initialData.page);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  const catalogResult = useMemo(() => {
+  const [catalogResult, setCatalogResult] =
+    useState<PaginatedProductsResponse>(initialData);
+  const [loadingCatalog, setLoadingCatalog] = useState(false);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+
+  useEffect(() => {
     if (!hasAppliedFilters && sortBy === "popular" && currentPage === 1) {
-      return initialData;
+      setCatalogResult(initialData);
+      setCatalogError(null);
+      setLoadingCatalog(false);
+      return;
     }
 
-    return getMockCategoryProducts({
-      categorySlug,
-      subCategory: appliedSubCategory,
-      minPrice: appliedMinPrice,
-      maxPrice: appliedMaxPrice,
-      colorHex: appliedColor,
-      size: appliedSize,
-      dressStyle: appliedDressStyle,
-      sortBy,
-      page: currentPage,
-      pageSize: 9,
-    });
+    let cancelled = false;
+    (async () => {
+      setLoadingCatalog(true);
+      setCatalogError(null);
+      try {
+        const data = await getCategoryProducts({
+          categorySlug,
+          subCategory: appliedSubCategory,
+          minPrice: appliedMinPrice,
+          maxPrice: appliedMaxPrice,
+          colorHex: appliedColor,
+          size: appliedSize,
+          dressStyle: appliedDressStyle,
+          sortBy,
+          page: currentPage,
+          pageSize: 9,
+        });
+        if (!cancelled) {
+          setCatalogResult(data);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setCatalogError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load products from backend."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingCatalog(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [
     hasAppliedFilters,
     sortBy,
@@ -648,6 +682,18 @@ export default function CategoryBrowser({
               </button>
             </div>
           </div>
+
+          {catalogError && (
+            <p className="cat-showing-text" style={{ color: "#FF3333", marginBottom: "16px" }} role="alert">
+              {catalogError}
+            </p>
+          )}
+
+          {loadingCatalog && (
+            <p className="cat-showing-text" style={{ marginBottom: "16px" }} role="status">
+              Updating catalog from server...
+            </p>
+          )}
 
           {catalogResult.items.length > 0 ? (
             <div className="cat-products-grid">

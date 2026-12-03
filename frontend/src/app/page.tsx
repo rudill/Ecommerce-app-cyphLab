@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 import NewsletterFooter from "@/components/NewsletterFooter";
 import ProductSection from "@/components/ProductSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
-import { MOCK_DRESS_STYLES } from "@/data/mockHomepageData";
+import { DRESS_STYLES } from "@/lib/catalogConstants";
 import {
   getFeaturedReviews,
   getNewArrivals,
@@ -47,7 +47,7 @@ export default async function HomePage() {
         variant="top-selling"
       />
 
-      <DressStyleSection styles={MOCK_DRESS_STYLES} />
+      <DressStyleSection styles={DRESS_STYLES} />
       <TestimonialsSection reviews={reviews} />
       <NewsletterFooter />
     </main>

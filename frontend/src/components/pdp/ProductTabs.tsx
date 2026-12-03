@@ -45,6 +45,7 @@ export default function ProductTabs({
   const [reviewerRating, setReviewerRating] = useState(5);
   const [reviewerComment, setReviewerComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const filteredAndSorted = useMemo(() => {
     const filtered =
@@ -74,18 +75,28 @@ export default function ProductTabs({
     }
 
     setSubmitting(true);
-    const created = await submitProductReview(slug, {
-      customerName: reviewerName,
-      rating: reviewerRating,
-      comment: reviewerComment,
-    });
+    setSubmitError(null);
+    try {
+      const created = await submitProductReview(slug, {
+        customerName: reviewerName,
+        rating: reviewerRating,
+        comment: reviewerComment,
+      });
 
-    setReviews((prev) => [created, ...prev]);
-    setReviewerName("");
-    setReviewerRating(5);
-    setReviewerComment("");
-    setWriteOpen(false);
-    setSubmitting(false);
+      setReviews((prev) => [created, ...prev]);
+      setReviewerName("");
+      setReviewerRating(5);
+      setReviewerComment("");
+      setWriteOpen(false);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "Failed to submit review. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -279,6 +290,19 @@ export default function ProductTabs({
                   onChange={(e) => setReviewerComment(e.target.value)}
                   required
                 />
+
+                {submitError && (
+                  <p
+                    style={{
+                      color: "#FF3333",
+                      fontSize: "14px",
+                      margin: "4px 0",
+                    }}
+                    role="alert"
+                  >
+                    {submitError}
+                  </p>
+                )}
 
                 <div className="pdp-review-form-actions">
                   <button

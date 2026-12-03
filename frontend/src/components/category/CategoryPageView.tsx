@@ -3,7 +3,7 @@ import Navbar from "@/components/Navbar";
 import NewsletterFooter from "@/components/NewsletterFooter";
 import CategoryBrowser from "@/components/category/CategoryBrowser";
 import Breadcrumbs from "@/components/pdp/Breadcrumbs";
-import { getCategoryDisplayTitle } from "@/data/mockCategoryData";
+import { getCategoryDisplayTitle } from "@/lib/catalogConstants";
 import { getCategoryProducts } from "@/lib/api";
 
 interface CategoryPageViewProps {

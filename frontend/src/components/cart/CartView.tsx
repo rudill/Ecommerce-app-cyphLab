@@ -27,6 +27,7 @@ export default function CartView() {
   const [applyingPromo, setApplyingPromo] = useState(false);
 
   const [checkingOut, setCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [orderConfirmation, setOrderConfirmation] = useState<string | null>(
     null
   );
@@ -54,6 +55,7 @@ export default function CartView() {
   const handleCheckout = async () => {
     if (items.length === 0) return;
     setCheckingOut(true);
+    setCheckoutError(null);
 
     const res = await createCheckoutOrder({
       items,
@@ -69,6 +71,8 @@ export default function CartView() {
         `${res.message} Order #${res.orderNumber} (Total: $${total}).`
       );
       clearCart();
+    } else {
+      setCheckoutError(res.message);
     }
     setCheckingOut(false);
   };
@@ -369,6 +373,15 @@ export default function CartView() {
                 />
               </svg>
             </button>
+
+            {checkoutError && (
+              <p
+                className="cart-promo-feedback cart-promo-feedback--error"
+                role="alert"
+              >
+                {checkoutError}
+              </p>
+            )}
 
             {orderConfirmation && items.length > 0 && (
               <div className="cart-order-banner" role="status">

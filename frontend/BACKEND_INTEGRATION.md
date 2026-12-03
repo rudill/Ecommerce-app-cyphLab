@@ -1,26 +1,17 @@
-# Spring Boot + PostgreSQL Backend Integration Contract
-
-This Next.js frontend is pre-configured to connect to a Spring Boot REST API backed by PostgreSQL.
-
-## Environment Variables
-
-Update `frontend/.env.local` when the Spring Boot service is running:
+# Spring Boot + PostgreSQL Backend Integration
 
 ```env
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8081/api/v1
-NEXT_PUBLIC_USE_MOCK_DATA=false
 BACKEND_INTERNAL_URL=http://localhost:8081
 ```
 
-`next.config.ts` also proxies `/api/v1/*` to `BACKEND_INTERNAL_URL` so client-side requests can avoid CORS issues if needed.
-
----
-
-## Expected REST Endpoints
+## REST Endpoints
 
 ### 1. New Arrivals
+
 - **GET** `/api/v1/products/new-arrivals`
 - **Response (`ProductDTO[]`)**:
+
 ```json
 [
   {
@@ -39,16 +30,20 @@ BACKEND_INTERNAL_URL=http://localhost:8081
 ```
 
 ### 2. Top Selling
+
 - **GET** `/api/v1/products/top-selling`
 - **Response (`ProductDTO[]`)**: Same schema as above with `"category": "TOP_SELLING"`.
 
 ### 3. Search Products
+
 - **GET** `/api/v1/products/search?q={query}`
 - **Response (`ProductDTO[]`)**: Matching products filtered by `title`, `category`, or `dressStyle`.
 
 ### 3b. Filtered & Paginated Category Catalog
+
 - **GET** `/api/v1/products?category={slug}&subCategory={type}&minPrice={min}&maxPrice={max}&color={hex}&size={size}&dressStyle={style}&sortBy={popular|price_asc|price_desc|rating}&page={1}&pageSize={9}`
 - **Response (`PaginatedProductsResponse`)**:
+
 ```json
 {
   "items": [],
@@ -62,8 +57,10 @@ BACKEND_INTERNAL_URL=http://localhost:8081
 ```
 
 ### 4. Product Detail by Slug
+
 - **GET** `/api/v1/products/{slug}`
 - **Response (`ProductDetailDTO`)**:
+
 ```json
 {
   "id": 100,
@@ -94,12 +91,15 @@ BACKEND_INTERNAL_URL=http://localhost:8081
 ```
 
 ### 5. Related Products
+
 - **GET** `/api/v1/products/{slug}/related`
 - **Response (`ProductDTO[]`)**: Returns 4 related products for the "You Might Also Like" section.
 
 ### 6. Product Reviews (List & Create)
+
 - **GET** `/api/v1/products/{slug}/reviews`
 - **Response (`ProductReviewDTO[]`)**:
+
 ```json
 [
   {
@@ -113,20 +113,24 @@ BACKEND_INTERNAL_URL=http://localhost:8081
   }
 ]
 ```
+
 - **POST** `/api/v1/products/{slug}/reviews`
 - **Request (`CreateReviewRequest`)**: `{ "customerName": "Alex", "rating": 5, "comment": "Great fit!" }`
 - **Response (`ProductReviewDTO`)**: Persisted review record.
 
 ### 7. Featured Customer Reviews
+
 - **GET** `/api/v1/reviews/featured`
 - **Response (`ReviewDTO[]`)**
 
 ### 8. Newsletter Subscription
+
 - **POST** `/api/v1/newsletter/subscribe`
 - **Request (`NewsletterSubscribeRequest`)**: `{ "email": "customer@example.com" }`
 - **Response (`NewsletterSubscribeResponse`)**: `{ "subscribed": true, "message": "Thanks for subscribing!" }`
 
 ### 9. Cart Promo Validation & Order Checkout
+
 - **POST** `/api/v1/cart/promo`
 - **Request**: `{ "code": "SAVE20" }`
 - **Response (`PromoCodeValidationResponse`)**: `{ "valid": true, "code": "SAVE20", "discountRate": 0.2, "message": "Promo code SAVE20 (-20%) applied!" }`
@@ -220,4 +224,5 @@ CREATE TABLE order_items (
 ```
 
 ## Spring Boot CORS Note
+
 If calling `NEXT_PUBLIC_API_BASE_URL` directly from the browser on `http://localhost:3000`, enable CORS for `http://localhost:3000` in Spring Boot (`@CrossOrigin(origins = "http://localhost:3000")` or global `WebMvcConfigurer`).

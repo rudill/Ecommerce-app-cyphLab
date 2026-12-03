@@ -47,10 +47,19 @@ export default function Navbar() {
     let cancelled = false;
     setSearching(true);
     const timer = setTimeout(async () => {
-      const items = await searchProducts(trimmed);
-      if (!cancelled) {
-        setResults(items);
-        setSearching(false);
+      try {
+        const items = await searchProducts(trimmed);
+        if (!cancelled) {
+          setResults(items);
+        }
+      } catch {
+        if (!cancelled) {
+          setResults([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setSearching(false);
+        }
       }
     }, 180);
 
