@@ -40,18 +40,24 @@ A modern, pure-CSS **Next.js (App Router + TypeScript)** e-commerce storefront d
 ├── .github/workflows/
 │   ├── frontend-ci.yml                 # Frontend CI (typecheck + production build)
 │   └── backend-ci.yml                  # Backend CI (Java 17 + Maven tests)
+├── .env.example                        # Root Docker Compose environment defaults
 ├── .gitignore                          # Node.js, Next.js, env, and Spring Boot ignores
 ├── .gitattributes                      # Normalized LF line endings and binary asset rules
+├── docker-compose.yml                  # Full-stack Compose setup (PostgreSQL + Backend + Frontend)
 ├── README.md
 ├── backend/                            # Spring Boot 4.2.0 + PostgreSQL REST API
+│   ├── .dockerignore
+│   ├── Dockerfile                      # Multi-stage Maven + JRE 17 container build
 │   ├── pom.xml
 │   └── src/
 │       ├── main/java/com/shopco/backend/
 │       └── test/java/com/shopco/backend/
 └── frontend/                           # Next.js App Router + TypeScript storefront
+    ├── .dockerignore
     ├── .env.example                    # Template environment configuration
+    ├── Dockerfile                      # Multi-stage Next.js standalone container build
     ├── BACKEND_INTEGRATION.md          # Spring Boot REST API & PostgreSQL schema contract
-    ├── next.config.ts                  # API proxy rewrites (/api/v1/* -> Spring Boot)
+    ├── next.config.ts                  # Standalone output & API proxy rewrites (/api/v1/* -> Spring Boot)
     ├── public/images/                  # Product, hero, and category studio imagery
     └── src/
         ├── app/                        # App Router pages & global light-theme CSS
@@ -61,6 +67,45 @@ A modern, pure-CSS **Next.js (App Router + TypeScript)** e-commerce storefront d
         ├── lib/                        # Spring Boot API client with graceful mock fallback
         ├── styles/                     # Pure CSS modules (homepage.css, product-detail.css)
         └── types/                      # Shared TypeScript DTO interfaces
+```
+
+---
+
+## Running with Docker Compose (Full Stack: PostgreSQL + Spring Boot + Next.js)
+
+### Prerequisites
+- **Docker Desktop** (or Docker Engine + Docker Compose v2)
+
+### Start All Services
+From the repository root:
+
+```powershell
+# Optional: customize database credentials or ports before starting
+Copy-Item .env.example .env
+
+# Build and start PostgreSQL 16, Spring Boot backend, and Next.js frontend
+docker compose up --build
+```
+
+Run in detached mode with:
+
+```powershell
+docker compose up -d --build
+```
+
+### Service URLs & Ports
+- **Frontend Storefront**: [http://localhost:3000](http://localhost:3000)
+- **Backend REST API**: [http://localhost:8081/api/v1](http://localhost:8081/api/v1)
+- **Swagger UI**: [http://localhost:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html)
+- **PostgreSQL 16 (`shopco`)**: `localhost:5432` (persisted in the `postgres_data` Docker volume)
+
+### Stop & Reset
+```powershell
+# Stop containers while preserving the PostgreSQL database volume
+docker compose down
+
+# Stop containers and remove the PostgreSQL data volume (clean reset)
+docker compose down -v
 ```
 
 ---

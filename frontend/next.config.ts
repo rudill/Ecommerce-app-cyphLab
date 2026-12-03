@@ -4,6 +4,7 @@ const backendInternalUrl =
   process.env.BACKEND_INTERNAL_URL || "http://localhost:8081";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   images: {
     unoptimized: true,
   },

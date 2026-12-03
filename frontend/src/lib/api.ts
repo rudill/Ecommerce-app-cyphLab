@@ -27,14 +27,18 @@ import type {
   ReviewDTO,
 } from "@/types/ecommerce";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8081/api/v1";
+function getApiBaseUrl(): string {
+  if (typeof window === "undefined" && process.env.BACKEND_INTERNAL_URL) {
+    return `${process.env.BACKEND_INTERNAL_URL.replace(/\/$/, "")}/api/v1`;
+  }
+  return process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8081/api/v1";
+}
 
 const USE_MOCK_DATA =
   (process.env.NEXT_PUBLIC_USE_MOCK_DATA ?? "true").toLowerCase() !== "false";
 
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${getApiBaseUrl()}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
