@@ -67,7 +67,6 @@ interface CartContextValue {
   ) => void;
   applyPromoDiscount: (code: string, rate: number) => void;
   clearCart: () => void;
-  restoreDemoCart: () => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -182,12 +181,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems([]);
   }, []);
 
-  const restoreDemoCart = useCallback(() => {
-    setItems(INITIAL_CART_ITEMS);
-    setDiscountRate(0.2);
-    setAppliedPromoCode(null);
-  }, []);
-
   const value = useMemo(() => {
     const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
     const subtotal = items.reduce(
@@ -212,7 +205,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       updateQuantity,
       applyPromoDiscount,
       clearCart,
-      restoreDemoCart,
     };
   }, [
     items,
@@ -223,7 +215,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     updateQuantity,
     applyPromoDiscount,
     clearCart,
-    restoreDemoCart,
   ]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

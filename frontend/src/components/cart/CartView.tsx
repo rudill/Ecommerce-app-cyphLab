@@ -18,7 +18,6 @@ export default function CartView() {
     removeItem,
     applyPromoDiscount,
     clearCart,
-    restoreDemoCart,
   } = useCart();
 
   const [promoInput, setPromoInput] = useState("");
@@ -247,22 +246,12 @@ export default function CartView() {
                 <p className="cart-empty-text">
                   {orderConfirmation
                     ? orderConfirmation
-                    : "Looks like you haven't added any items yet. Explore our latest styles or restore the sample items."}
+                    : "Looks like you haven't added any items yet. Explore our latest styles to fill your cart."}
                 </p>
                 <div className="cart-empty-actions">
                   <Link href="/category/casual" className="cart-promo-apply-btn" style={{ width: "auto", padding: "0 28px" }}>
                     Continue Shopping
                   </Link>
-                  <button
-                    type="button"
-                    className="cart-secondary-btn"
-                    onClick={() => {
-                      setOrderConfirmation(null);
-                      restoreDemoCart();
-                    }}
-                  >
-                    Restore Demo Cart
-                  </button>
                 </div>
               </div>
             )}
