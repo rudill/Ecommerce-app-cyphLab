@@ -7,9 +7,9 @@ This Next.js frontend is pre-configured to connect to a Spring Boot REST API bac
 Update `frontend/.env.local` when the Spring Boot service is running:
 
 ```env
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8080/api/v1
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8081/api/v1
 NEXT_PUBLIC_USE_MOCK_DATA=false
-BACKEND_INTERNAL_URL=http://localhost:8080
+BACKEND_INTERNAL_URL=http://localhost:8081
 ```
 
 `next.config.ts` also proxies `/api/v1/*` to `BACKEND_INTERNAL_URL` so client-side requests can avoid CORS issues if needed.
@@ -136,7 +136,9 @@ BACKEND_INTERNAL_URL=http://localhost:8080
 
 ---
 
-## Suggested PostgreSQL Schema
+## Implemented PostgreSQL Schema Reference
+
+> **Note:** The live Spring Boot backend in `backend/src/main/java/com/shopco/backend/entity/` manages the PostgreSQL schema via JPA/Hibernate (see the complete 11-table ER diagram in [`README.md`](../README.md)). Below is the baseline DDL contract for reference:
 
 ```sql
 CREATE TABLE products (

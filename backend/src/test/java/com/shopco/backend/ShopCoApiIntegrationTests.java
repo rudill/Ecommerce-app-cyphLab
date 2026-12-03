@@ -1,5 +1,8 @@
 package com.shopco.backend;
 
+import com.jayway.jsonpath.JsonPath;
+import com.shopco.backend.entity.Order;
+import com.shopco.backend.repository.OrderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,12 +10,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.startsWith;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -24,6 +31,9 @@ class ShopCoApiIntegrationTests {
 
     @Autowired
     private WebApplicationContext webApplicationContext;
+
+    @Autowired
+    private OrderRepository orderRepository;
 
     private MockMvc mockMvc;
 
@@ -152,5 +162,67 @@ class ShopCoApiIntegrationTests {
 
         mockMvc.perform(get("/swagger-ui/index.html"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    @Transactional
+    void checkoutEnforcesAuthoritativeDatabasePrices() throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/v1/orders/checkout")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "items": [
+                                    {
+                                      "productId": 9999,
+                                      "slug": "gradient-graphic-t-shirt",
+                                      "title": "Tampered Title",
+                                      "price": 1,
+                                      "imageUrl": "/images/product-gradient-graphic-tshirt.png",
+                                      "colorName": "White",
+                                      "colorHex": "#FFFFFF",
+                                      "size": "Large",
+                                      "quantity": 2
+                                    }
+                                  ],
+                                  "promoCode": "SAVE20"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success", is(true)))
+                .andExpect(jsonPath("$.orderNumber", startsWith("SHP-")))
+                .andReturn();
+
+        String responseJson = result.getResponse().getContentAsString();
+        String orderNumber = JsonPath.read(responseJson, "$.orderNumber");
+
+        Order savedOrder = orderRepository.findByOrderNumber(orderNumber).orElseThrow();
+        assertEquals(290, savedOrder.getSubtotal());
+        assertEquals(58, savedOrder.getDiscountAmount());
+        assertEquals(15, savedOrder.getDeliveryFee());
+        assertEquals(247, savedOrder.getTotal());
+        assertTrue(!savedOrder.getItems().isEmpty());
+        assertEquals(145, savedOrder.getItems().get(0).getUnitPrice());
+
+        mockMvc.perform(post("/api/v1/orders/checkout")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "items": [
+                                    {
+                                      "productId": 999999,
+                                      "slug": "non-existent-item",
+                                      "title": "Ghost Item",
+                                      "price": 10,
+                                      "imageUrl": "/images/none.png",
+                                      "colorName": "Black",
+                                      "colorHex": "#000000",
+                                      "size": "Large",
+                                      "quantity": 1
+                                    }
+                                  ],
+                                  "promoCode": ""
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
     }
 }

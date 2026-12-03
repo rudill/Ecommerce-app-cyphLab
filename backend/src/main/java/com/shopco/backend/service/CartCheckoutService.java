@@ -6,12 +6,18 @@ import com.shopco.backend.dto.CheckoutResponse;
 import com.shopco.backend.dto.PromoCodeResponse;
 import com.shopco.backend.entity.Order;
 import com.shopco.backend.entity.OrderItem;
+import com.shopco.backend.entity.Product;
 import com.shopco.backend.entity.PromoCode;
 import com.shopco.backend.repository.OrderRepository;
+import com.shopco.backend.repository.ProductRepository;
 import com.shopco.backend.repository.PromoCodeRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -22,13 +28,16 @@ public class CartCheckoutService {
 
     private final PromoCodeRepository promoCodeRepository;
     private final OrderRepository orderRepository;
+    private final ProductRepository productRepository;
 
     public CartCheckoutService(
             PromoCodeRepository promoCodeRepository,
-            OrderRepository orderRepository
+            OrderRepository orderRepository,
+            ProductRepository productRepository
     ) {
         this.promoCodeRepository = promoCodeRepository;
         this.orderRepository = orderRepository;
+        this.productRepository = productRepository;
     }
 
     @Transactional(readOnly = true)
@@ -60,9 +69,26 @@ public class CartCheckoutService {
 
     @Transactional
     public CheckoutResponse placeOrder(CheckoutRequest request) {
-        int computedSubtotal = request.items().stream()
-                .mapToInt(item -> item.price() * item.quantity())
-                .sum();
+        int computedSubtotal = 0;
+        List<OrderItem> resolvedItems = new ArrayList<>();
+
+        Order order = new Order();
+
+        for (CartItemDto item : request.items()) {
+            Product product = resolveProduct(item);
+            int unitPrice = product.getPrice();
+            computedSubtotal += unitPrice * item.quantity();
+
+            resolvedItems.add(new OrderItem(
+                    order,
+                    product.getId(),
+                    product.getTitle(),
+                    item.colorName(),
+                    item.size(),
+                    unitPrice,
+                    item.quantity()
+            ));
+        }
 
         double discountRate = 0.20;
         String appliedCode = null;
@@ -77,30 +103,18 @@ public class CartCheckoutService {
         }
 
         int discountAmount = (int) Math.round(computedSubtotal * discountRate);
-        int deliveryFee = request.items().isEmpty() ? 0 : STANDARD_DELIVERY_FEE;
+        int deliveryFee = resolvedItems.isEmpty() ? 0 : STANDARD_DELIVERY_FEE;
         int total = Math.max(0, computedSubtotal - discountAmount + deliveryFee);
 
         String orderNumber = "SHP-" + ThreadLocalRandom.current().nextInt(100000, 999999);
 
-        Order order = new Order();
         order.setOrderNumber(orderNumber);
         order.setPromoCode(appliedCode);
         order.setSubtotal(computedSubtotal);
         order.setDiscountAmount(discountAmount);
         order.setDeliveryFee(deliveryFee);
         order.setTotal(total);
-
-        for (CartItemDto item : request.items()) {
-            order.getItems().add(new OrderItem(
-                    order,
-                    item.productId(),
-                    item.title(),
-                    item.colorName(),
-                    item.size(),
-                    item.price(),
-                    item.quantity()
-            ));
-        }
+        order.getItems().addAll(resolvedItems);
 
         orderRepository.save(order);
         return new CheckoutResponse(
@@ -108,5 +122,18 @@ public class CartCheckoutService {
                 orderNumber,
                 "Order placed successfully! Thank you for shopping with SHOP.CO."
         );
+    }
+
+    private Product resolveProduct(CartItemDto item) {
+        Optional<Product> matched = (item.slug() != null && !item.slug().isBlank())
+                ? productRepository.findBySlug(item.slug().trim())
+                : productRepository.findById(item.productId());
+
+        return matched.orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Unknown product in cart: " + (item.slug() != null && !item.slug().isBlank()
+                        ? item.slug()
+                        : item.productId())
+        ));
     }
 }
