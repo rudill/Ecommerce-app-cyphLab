@@ -2,6 +2,19 @@ export type ProductCategory = "NEW_ARRIVALS" | "TOP_SELLING" | "RELATED";
 
 export type DressStyleKey = "CASUAL" | "FORMAL" | "PARTY" | "GYM";
 
+export type ClothingSubCategory =
+  | "T-shirts"
+  | "Shorts"
+  | "Shirts"
+  | "Hoodie"
+  | "Jeans";
+
+export type CategorySortOption =
+  | "popular"
+  | "price_asc"
+  | "price_desc"
+  | "rating";
+
 export interface ProductDTO {
   id: number;
   slug: string;
@@ -13,6 +26,9 @@ export interface ProductDTO {
   imageUrl: string;
   category: ProductCategory;
   dressStyle: DressStyleKey;
+  subCategory?: ClothingSubCategory;
+  colorHexes?: string[];
+  sizes?: string[];
 }
 
 export interface ReviewDTO {
@@ -90,4 +106,49 @@ export interface CartItem {
   colorHex: string;
   size: string;
   quantity: number;
+}
+
+export interface CategoryFilterParams {
+  categorySlug: string;
+  subCategory?: ClothingSubCategory | null;
+  minPrice?: number;
+  maxPrice?: number;
+  colorHex?: string | null;
+  size?: string | null;
+  dressStyle?: string | null;
+  sortBy?: CategorySortOption;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface PaginatedProductsResponse {
+  items: ProductDTO[];
+  totalItems: number;
+  showingStart: number;
+  showingEnd: number;
+  totalCatalogCount: number;
+  page: number;
+  totalPages: number;
+}
+
+export interface PromoCodeValidationResponse {
+  valid: boolean;
+  code: string;
+  discountRate: number;
+  message: string;
+}
+
+export interface CheckoutRequest {
+  items: CartItem[];
+  promoCode?: string | null;
+  subtotal: number;
+  discountAmount: number;
+  deliveryFee: number;
+  total: number;
+}
+
+export interface CheckoutResponse {
+  success: boolean;
+  orderNumber: string;
+  message: string;
 }

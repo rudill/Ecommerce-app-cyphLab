@@ -10,9 +10,8 @@ export default function Navbar() {
   const [shopOpen, setShopOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [cartOpen, setCartOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const { items: cartItems, totalCount: cartCount, subtotal } = useCart();
+  const { totalCount: cartCount } = useCart();
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ProductDTO[]>([]);
@@ -28,7 +27,6 @@ export default function Navbar() {
         !headerRef.current.contains(event.target as Node)
       ) {
         setShopOpen(false);
-        setCartOpen(false);
         setProfileOpen(false);
         setSearchFocused(false);
       }
@@ -126,32 +124,39 @@ export default function Navbar() {
               {shopOpen && (
                 <div className="shop-dropdown" role="menu">
                   <Link
+                    href="/category/casual"
+                    role="menuitem"
+                    onClick={() => setShopOpen(false)}
+                  >
+                    Casual
+                  </Link>
+                  <Link
+                    href="/category/formal"
+                    role="menuitem"
+                    onClick={() => setShopOpen(false)}
+                  >
+                    Formal
+                  </Link>
+                  <Link
+                    href="/category/party"
+                    role="menuitem"
+                    onClick={() => setShopOpen(false)}
+                  >
+                    Party
+                  </Link>
+                  <Link
+                    href="/category/gym"
+                    role="menuitem"
+                    onClick={() => setShopOpen(false)}
+                  >
+                    Gym
+                  </Link>
+                  <Link
                     href="/product/one-life-graphic-t-shirt"
                     role="menuitem"
                     onClick={() => setShopOpen(false)}
                   >
                     Featured T-shirt
-                  </Link>
-                  <Link
-                    href="/#new-arrivals"
-                    role="menuitem"
-                    onClick={() => setShopOpen(false)}
-                  >
-                    New Arrivals
-                  </Link>
-                  <Link
-                    href="/#top-selling"
-                    role="menuitem"
-                    onClick={() => setShopOpen(false)}
-                  >
-                    Top Selling
-                  </Link>
-                  <Link
-                    href="/#dress-style"
-                    role="menuitem"
-                    onClick={() => setShopOpen(false)}
-                  >
-                    Browse by Dress Style
                   </Link>
                 </div>
               )}
@@ -299,15 +304,7 @@ export default function Navbar() {
             </svg>
           </button>
 
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="Shopping cart"
-            onClick={() => {
-              setCartOpen((prev) => !prev);
-              setProfileOpen(false);
-            }}
-          >
+          <Link href="/cart" className="icon-btn" aria-label="Shopping cart">
             <svg
               width="24"
               height="24"
@@ -326,16 +323,13 @@ export default function Navbar() {
               <circle cx="17.25" cy="19.5" r="1.5" fill="currentColor" />
             </svg>
             {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
-          </button>
+          </Link>
 
           <button
             type="button"
             className="icon-btn"
             aria-label="Account profile"
-            onClick={() => {
-              setProfileOpen((prev) => !prev);
-              setCartOpen(false);
-            }}
+            onClick={() => setProfileOpen((prev) => !prev)}
           >
             <svg
               width="24"
@@ -366,43 +360,6 @@ export default function Navbar() {
               />
             </svg>
           </button>
-
-          {cartOpen && (
-            <div className="mini-popover" role="dialog" aria-label="Cart">
-              <p className="mini-popover-title">Your Cart ({cartCount})</p>
-              {cartItems.length === 0 ? (
-                <p>Your cart is empty. Browse New Arrivals to add items.</p>
-              ) : (
-                <>
-                  <div className="cart-popover-items">
-                    {cartItems.map((item) => (
-                      <div
-                        key={`${item.productId}-${item.colorName}-${item.size}`}
-                        className="cart-popover-row"
-                      >
-                        <img
-                          src={item.imageUrl}
-                          alt={item.title}
-                          className="cart-popover-thumb"
-                        />
-                        <div className="cart-popover-meta">
-                          <div className="cart-popover-name">{item.title}</div>
-                          <div className="cart-popover-sub">
-                            {item.colorName} / {item.size} × {item.quantity}
-                          </div>
-                        </div>
-                        <span>${item.price * item.quantity}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="cart-popover-subtotal">
-                    <span>Subtotal</span>
-                    <span>${subtotal}</span>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
 
           {profileOpen && (
             <div className="mini-popover" role="dialog" aria-label="Account">

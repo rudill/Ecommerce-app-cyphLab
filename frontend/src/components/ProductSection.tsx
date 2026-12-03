@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import type { ProductDTO } from "@/types/ecommerce";
 
@@ -19,6 +20,9 @@ export default function ProductSection({
       ? "products-section products-section--top-selling"
       : "products-section";
 
+  const viewAllHref =
+    variant === "new-arrivals" ? "/category/new-arrivals" : "/category/casual";
+
   return (
     <section id={id} className={sectionClass} aria-labelledby={`${id}-heading`}>
       <h2 id={`${id}-heading`} className="section-heading">
@@ -32,9 +36,9 @@ export default function ProductSection({
       </div>
 
       <div className="section-cta-wrap">
-        <a href={`#${id}`} className="view-all-btn">
+        <Link href={viewAllHref} className="view-all-btn">
           View All
-        </a>
+        </Link>
       </div>
     </section>
   );

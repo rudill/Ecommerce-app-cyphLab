@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { DressStyleDTO } from "@/types/ecommerce";
 
 interface DressStyleSectionProps {
@@ -18,9 +19,9 @@ export default function DressStyleSection({ styles }: DressStyleSectionProps) {
 
         <div className="dress-style-grid">
           {styles.map((style) => (
-            <a
+            <Link
               key={style.id}
-              href={`#new-arrivals`}
+              href={`/category/${style.id}`}
               className={`dress-style-card dress-style-card--${style.id}`}
             >
               <span className="dress-style-label">{style.label}</span>
@@ -29,7 +30,7 @@ export default function DressStyleSection({ styles }: DressStyleSectionProps) {
                 alt={`${style.label} dress style`}
                 className="dress-style-image"
               />
-            </a>
+            </Link>
           ))}
         </div>
       </div>

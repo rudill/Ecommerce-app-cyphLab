@@ -46,6 +46,21 @@ BACKEND_INTERNAL_URL=http://localhost:8080
 - **GET** `/api/v1/products/search?q={query}`
 - **Response (`ProductDTO[]`)**: Matching products filtered by `title`, `category`, or `dressStyle`.
 
+### 3b. Filtered & Paginated Category Catalog
+- **GET** `/api/v1/products?category={slug}&subCategory={type}&minPrice={min}&maxPrice={max}&color={hex}&size={size}&dressStyle={style}&sortBy={popular|price_asc|price_desc|rating}&page={1}&pageSize={9}`
+- **Response (`PaginatedProductsResponse`)**:
+```json
+{
+  "items": [],
+  "totalItems": 100,
+  "showingStart": 1,
+  "showingEnd": 10,
+  "totalCatalogCount": 100,
+  "page": 1,
+  "totalPages": 10
+}
+```
+
 ### 4. Product Detail by Slug
 - **GET** `/api/v1/products/{slug}`
 - **Response (`ProductDetailDTO`)**:
@@ -111,6 +126,14 @@ BACKEND_INTERNAL_URL=http://localhost:8080
 - **Request (`NewsletterSubscribeRequest`)**: `{ "email": "customer@example.com" }`
 - **Response (`NewsletterSubscribeResponse`)**: `{ "subscribed": true, "message": "Thanks for subscribing!" }`
 
+### 9. Cart Promo Validation & Order Checkout
+- **POST** `/api/v1/cart/promo`
+- **Request**: `{ "code": "SAVE20" }`
+- **Response (`PromoCodeValidationResponse`)**: `{ "valid": true, "code": "SAVE20", "discountRate": 0.2, "message": "Promo code SAVE20 (-20%) applied!" }`
+- **POST** `/api/v1/orders/checkout`
+- **Request (`CheckoutRequest`)**: `{ "items": [...], "promoCode": "SAVE20", "subtotal": 565, "discountAmount": 113, "deliveryFee": 15, "total": 467 }`
+- **Response (`CheckoutResponse`)**: `{ "success": true, "orderNumber": "SHP-123456", "message": "Order placed successfully!" }`
+
 ---
 
 ## Suggested PostgreSQL Schema
@@ -163,6 +186,34 @@ CREATE TABLE newsletter_subscribers (
     id BIGSERIAL PRIMARY KEY,
     email VARCHAR(255) NOT NULL UNIQUE,
     subscribed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE promo_codes (
+    id BIGSERIAL PRIMARY KEY,
+    code VARCHAR(40) NOT NULL UNIQUE,
+    discount_rate NUMERIC(4, 2) NOT NULL,
+    active BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE orders (
+    id BIGSERIAL PRIMARY KEY,
+    order_number VARCHAR(40) NOT NULL UNIQUE,
+    promo_code VARCHAR(40),
+    subtotal NUMERIC(10, 2) NOT NULL,
+    discount_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
+    delivery_fee NUMERIC(10, 2) NOT NULL DEFAULT 15.00,
+    total NUMERIC(10, 2) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE order_items (
+    id BIGSERIAL PRIMARY KEY,
+    order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    product_id BIGINT NOT NULL REFERENCES products(id),
+    color_name VARCHAR(60) NOT NULL,
+    size_label VARCHAR(30) NOT NULL,
+    unit_price NUMERIC(10, 2) NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity > 0)
 );
 ```
 

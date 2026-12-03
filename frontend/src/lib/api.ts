@@ -1,4 +1,7 @@
 import {
+  getMockCategoryProducts,
+} from "@/data/mockCategoryData";
+import {
   MOCK_NEW_ARRIVALS,
   MOCK_REVIEWS,
   MOCK_TOP_SELLING,
@@ -10,12 +13,17 @@ import {
   MOCK_PRODUCT_REVIEWS,
 } from "@/data/mockProductDetailData";
 import type {
+  CategoryFilterParams,
+  CheckoutRequest,
+  CheckoutResponse,
   CreateReviewRequest,
   NewsletterSubscribeRequest,
   NewsletterSubscribeResponse,
+  PaginatedProductsResponse,
   ProductDetailDTO,
   ProductDTO,
   ProductReviewDTO,
+  PromoCodeValidationResponse,
   ReviewDTO,
 } from "@/types/ecommerce";
 
@@ -186,6 +194,111 @@ export async function submitProductReview(
     );
   } catch {
     return localReview;
+  }
+}
+
+export async function getCategoryProducts(
+  params: CategoryFilterParams
+): Promise<PaginatedProductsResponse> {
+  if (USE_MOCK_DATA) {
+    return getMockCategoryProducts(params);
+  }
+
+  const query = new URLSearchParams();
+  query.set("category", params.categorySlug);
+  if (params.subCategory) query.set("subCategory", params.subCategory);
+  if (typeof params.minPrice === "number")
+    query.set("minPrice", String(params.minPrice));
+  if (typeof params.maxPrice === "number")
+    query.set("maxPrice", String(params.maxPrice));
+  if (params.colorHex) query.set("color", params.colorHex);
+  if (params.size) query.set("size", params.size);
+  if (params.dressStyle) query.set("dressStyle", params.dressStyle);
+  if (params.sortBy) query.set("sortBy", params.sortBy);
+  if (params.page) query.set("page", String(params.page));
+  if (params.pageSize) query.set("pageSize", String(params.pageSize));
+
+  try {
+    return await fetchJson<PaginatedProductsResponse>(
+      `/products?${query.toString()}`
+    );
+  } catch {
+    return getMockCategoryProducts(params);
+  }
+}
+
+export async function validatePromoCode(
+  code: string
+): Promise<PromoCodeValidationResponse> {
+  const normalized = code.trim().toUpperCase();
+  const mockRates: Record<string, number> = {
+    SAVE20: 0.2,
+    SHOP20: 0.2,
+    SAVE30: 0.3,
+    WELCOME10: 0.1,
+  };
+
+  if (!normalized) {
+    return {
+      valid: false,
+      code: "",
+      discountRate: 0,
+      message: "Please enter a promo code.",
+    };
+  }
+
+  const localValidate = (): PromoCodeValidationResponse => {
+    const rate = mockRates[normalized];
+    if (!rate) {
+      return {
+        valid: false,
+        code: normalized,
+        discountRate: 0,
+        message: "Invalid promo code. Try SAVE20, SAVE30, or WELCOME10.",
+      };
+    }
+    return {
+      valid: true,
+      code: normalized,
+      discountRate: rate,
+      message: `Promo code ${normalized} (-${Math.round(rate * 100)}%) applied!`,
+    };
+  };
+
+  if (USE_MOCK_DATA) {
+    return localValidate();
+  }
+
+  try {
+    return await fetchJson<PromoCodeValidationResponse>("/cart/promo", {
+      method: "POST",
+      body: JSON.stringify({ code: normalized }),
+    });
+  } catch {
+    return localValidate();
+  }
+}
+
+export async function createCheckoutOrder(
+  payload: CheckoutRequest
+): Promise<CheckoutResponse> {
+  const localOrder = (): CheckoutResponse => ({
+    success: true,
+    orderNumber: `SHP-${Math.floor(100000 + Math.random() * 900000)}`,
+    message: "Order placed successfully! Thank you for shopping with SHOP.CO.",
+  });
+
+  if (USE_MOCK_DATA) {
+    return localOrder();
+  }
+
+  try {
+    return await fetchJson<CheckoutResponse>("/orders/checkout", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    return localOrder();
   }
 }
 

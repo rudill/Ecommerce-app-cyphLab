@@ -71,8 +71,8 @@ export const FLAGSHIP_PRODUCT: ProductDetailDTO = {
     "This graphic t-shirt which is perfect for any occasion. Crafted from a soft and breathable fabric, it offers superior comfort and style.",
   breadcrumbs: [
     { label: "Home", href: "/" },
-    { label: "Shop", href: "/#new-arrivals" },
-    { label: "Men", href: "/#top-selling" },
+    { label: "Shop", href: "/category/casual" },
+    { label: "Men", href: "/category/casual" },
     { label: "T-shirts" },
   ],
   galleryImages: [
@@ -213,7 +213,18 @@ export const MOCK_PRODUCT_REVIEWS: ProductReviewDTO[] = [
 ];
 
 export const ALL_CATALOG_PRODUCTS: ProductDTO[] = [
-  FLAGSHIP_PRODUCT,
+  {
+    id: FLAGSHIP_PRODUCT.id,
+    slug: FLAGSHIP_PRODUCT.slug,
+    title: FLAGSHIP_PRODUCT.title,
+    price: FLAGSHIP_PRODUCT.price,
+    originalPrice: FLAGSHIP_PRODUCT.originalPrice,
+    discountPercentage: FLAGSHIP_PRODUCT.discountPercentage,
+    rating: FLAGSHIP_PRODUCT.rating,
+    imageUrl: FLAGSHIP_PRODUCT.imageUrl,
+    category: FLAGSHIP_PRODUCT.category,
+    dressStyle: FLAGSHIP_PRODUCT.dressStyle,
+  },
   ...MOCK_NEW_ARRIVALS,
   ...MOCK_TOP_SELLING,
   ...MOCK_RELATED_PRODUCTS,

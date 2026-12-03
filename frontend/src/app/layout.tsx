@@ -3,6 +3,8 @@ import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 import "../styles/homepage.css";
 import "../styles/product-detail.css";
+import "../styles/category.css";
+import "../styles/cart.css";
 
 export const metadata: Metadata = {
   title: "SHOP.CO — Find Clothes That Matches Your Style",
