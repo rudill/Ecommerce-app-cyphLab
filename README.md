@@ -23,16 +23,31 @@ A modern, pure-CSS **Next.js (App Router + TypeScript)** e-commerce storefront d
 - Tabbed section (`Product Details`, `Rating & Reviews`, `FAQs`) with rating filter chips, sort dropdown (`Latest`, `Highest Rated`, `Lowest Rated`, `Oldest`), **Write a Review** form, and **Load More Reviews** pagination
 - **You Might Also Like** 4-column related products grid
 
+### 3. Category Page (`/category` and `/category/[slug]`)
+- Collapsible sidebar filters (subcategories, dual-handle price slider, color swatches, size pills, dress style)
+- Sorting (`Most Popular`, `Price: Low to High`, `Price: High to Low`, `Highest Rated`) and pagination
+
+### 4. Cart Page (`/cart`)
+- Persistent cart item list with quantity steppers, item removal, and `Order Summary`
+- Promo code validation (`SAVE20`, `SAVE30`, `WELCOME10`) and checkout order creation
+
 ---
 
 ## Repository Structure
 
 ```text
 .
-├── .github/workflows/frontend-ci.yml   # CI workflow (typecheck + production build)
+├── .github/workflows/
+│   ├── frontend-ci.yml                 # Frontend CI (typecheck + production build)
+│   └── backend-ci.yml                  # Backend CI (Java 17 + Maven tests)
 ├── .gitignore                          # Node.js, Next.js, env, and Spring Boot ignores
 ├── .gitattributes                      # Normalized LF line endings and binary asset rules
 ├── README.md
+├── backend/                            # Spring Boot 4.2.0 + PostgreSQL REST API
+│   ├── pom.xml
+│   └── src/
+│       ├── main/java/com/shopco/backend/
+│       └── test/java/com/shopco/backend/
 └── frontend/                           # Next.js App Router + TypeScript storefront
     ├── .env.example                    # Template environment configuration
     ├── BACKEND_INTEGRATION.md          # Spring Boot REST API & PostgreSQL schema contract
@@ -82,9 +97,44 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
-| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8080/api/v1` | Spring Boot API base URL |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8081/api/v1` | Spring Boot API base URL |
 | `NEXT_PUBLIC_USE_MOCK_DATA` | `true` | Set to `false` to fetch live data from Spring Boot |
-| `BACKEND_INTERNAL_URL` | `http://localhost:8080` | Server-side target for Next.js `/api/v1/*` rewrites |
+| `BACKEND_INTERNAL_URL` | `http://localhost:8081` | Server-side target for Next.js `/api/v1/*` rewrites |
+
+---
+
+## Getting Started (Backend — Spring Boot + PostgreSQL)
+
+### Prerequisites
+- **Java 17+** (tested with OpenJDK 17)
+- **Maven 3.9+** (or included `./mvnw`)
+- **PostgreSQL 14+** (or use the included `h2` profile for quick local testing without PostgreSQL)
+
+### Option A: Run Immediately with In-Memory H2 (PostgreSQL Mode — Recommended Without Local PostgreSQL)
+```powershell
+cd backend
+mvn spring-boot:run "-Dspring-boot.run.profiles=h2"
+```
+
+### Option B: Run with PostgreSQL (Default)
+1. Ensure PostgreSQL is running locally on port `5432` and create a database named `shopco`.
+2. Set environment variables (Windows PowerShell) or copy `backend/src/main/resources/application-local.yaml.example` to `backend/src/main/resources/application-local.yaml`:
+   ```powershell
+   cd backend
+   $env:DB_HOST="localhost"; $env:DB_PORT="5432"; $env:DB_NAME="shopco"; $env:DB_USERNAME="postgres"; $env:DB_PASSWORD="postgres"; mvn spring-boot:run
+   ```
+3. In `frontend/.env.local`, set `NEXT_PUBLIC_USE_MOCK_DATA=false` and restart the frontend.
+
+### Run Backend Tests
+```powershell
+cd backend
+mvn test
+```
+
+### Swagger UI / OpenAPI 3 Docs
+When the backend is running (default port `8081`, configurable via `SERVER_PORT`):
+- **Swagger UI**: `http://localhost:8081/swagger-ui/index.html`
+- **OpenAPI JSON**: `http://localhost:8081/v3/api-docs`
 
 ---
 

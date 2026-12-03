@@ -1,0 +1,11 @@
+# Instant local dev profile without PostgreSQL installed:
+#   mvn spring-boot:run "-Dspring-boot.run.profiles=h2"
+spring:
+  datasource:
+    url: jdbc:h2:mem:shopco;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
