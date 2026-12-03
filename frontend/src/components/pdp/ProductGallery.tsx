@@ -44,6 +44,7 @@ export default function ProductGallery({ images }: ProductGalleryProps) {
 
       <div className="pdp-main-image-wrap">
         <img
+          key={activeImage.id}
           src={activeImage.fullUrl}
           alt={activeImage.alt}
           className="pdp-main-image"

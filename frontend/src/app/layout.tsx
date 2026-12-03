@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import MotionObserver from "@/components/MotionObserver";
 import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 import "../styles/homepage.css";
 import "../styles/product-detail.css";
 import "../styles/category.css";
 import "../styles/cart.css";
+import "../styles/motion.css";
 
 export const metadata: Metadata = {
   title: "SHOP.CO — Find Clothes That Matches Your Style",
@@ -44,7 +46,10 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <CartProvider>{children}</CartProvider>
+        <CartProvider>
+          <MotionObserver />
+          {children}
+        </CartProvider>
       </body>
     </html>
   );
